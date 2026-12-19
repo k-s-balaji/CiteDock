@@ -1,97 +1,101 @@
-# Research Paper Q&A
+# CiteDock
 
-Upload research papers (PDF), ask as many questions as you like, and get answers with the paper name and page number for every source. If the answer is not in the papers, it says so.
+An AI assistant for querying one or more PDFs, providing clear answers with exact page citations—and clearly noting when the answer isn't in your files.
 
-Stack: Gemini API (backup: OpenRouter free models), sentence-transformers, Chroma, LangChain, PyMuPDF, FastAPI, Streamlit, Docker, Pytest.
+**Live demo:** [https://citedock.streamlit.app/](https://citedock.streamlit.app/)
+
+**Stack:** Python, Gemini API (backup: OpenRouter free models), sentence-transformers, Chroma, LangChain, PyMuPDF, FastAPI, Streamlit, Pytest.
 
 ## What it can do
 
-- Ask many questions in one message. Put each on its own line, or end each with `?`. There is no limit. Each question is searched on its own, so each one finds its own pages.
-- Search by meaning and by exact words together, so words like `rebase` or `git stash` are found reliably.
-- Every answer shows the paper name and page, with the source text in a Sources box grouped by paper.
-- Follow-up questions work (for example "explain that more simply").
-- Limit a question to chosen papers. This also works for comparing two papers.
-- Progress bar while a paper is being read, and a paper that is already added is skipped.
-- Clickable example questions, answers that type out, Clear chat and Download chat buttons.
-- Clear error messages, for example when the free Gemini limit is reached.
+- **Ask multiple questions at once:** Put each question on its own line or end each with `?`—there is no hard question limit. Each question is searched independently so every answer pulls its own pages.
+- **Hybrid search (meaning + exact words):** Combines semantic vector search (Chroma) with keyword ranking via Reciprocal Rank Fusion (RRF), so exact terms like `rebase` or `git stash` are found reliably.
+- **Page-level citations:** Every answer cites the source file name and page number, with the matching excerpts shown inside an expandable **Sources** section grouped by paper.
+- **Follow-up questions:** Understands context from earlier turns (for example, `"explain that more simply"`).
+- **Filter & compare papers:** Limit a question to selected PDFs or compare two papers side by side.
+- **Smooth upload experience:** Shows a progress bar while indexing a paper and skips duplicates already loaded.
+- **Helpful UI touches:** Clickable example questions, animated answers, **Clear chat** and **Download chat** buttons, and readable error messages (for example, when free Gemini rate limits are hit).
 
-## Files
+## Project Structure
 
-| File | Its one job |
-|---|---|
-| settings.py | keys and numbers in one place |
-| ranker.py | ranks chunks by exact words and joins two result lists |
-| loader.py | PDF bytes to a list of pages |
-| chunker.py | pages to small chunks (each chunk keeps its page number) |
-| store.py | save chunks in Chroma and search them (meaning + words) |
-| llm.py | prompts, Gemini (OpenRouter as backup), friendly errors |
-| service.py | add paper, split questions, search and answer, using the files above |
-| api.py | FastAPI routes that call service.py |
-| connector.py | lets the screen use service.py directly or through the API |
-| look.py | colours, header, and small text helpers for the screen |
-| app.py | the Streamlit screen |
-| .streamlit/config.toml | theme colour and upload size |
-| tests/ | Pytest tests |
+| File | Purpose |
+| --- | --- |
+| `settings.py` | API keys, model names, and configuration constants |
+| `ranker.py` | Keyword ranking and RRF merging of two result lists |
+| `loader.py` | Converts PDF bytes into numbered pages |
+| `chunker.py` | Splits pages into smaller chunks while preserving page numbers |
+| `store.py` | Stores chunks in Chroma and runs hybrid search (meaning + words) |
+| `llm.py` | Prompts, Gemini + OpenRouter fallback chain, and user-friendly errors |
+| `service.py` | Orchestrates paper ingestion, question splitting, retrieval, and answering |
+| `api.py` | FastAPI backend routes wrapping `service.py` |
+| `connector.py` | Lets the UI call `service.py` directly or connect through FastAPI |
+| `look.py` | Styling, header, and markdown/UI text helpers |
+| `app.py` | Streamlit frontend |
+| `.streamlit/config.toml` | Theme color and upload size settings |
+| `tests/` | Pytest unit test suite (71 passing tests across 10 files) |
 
-## Run on your laptop
+## Run Locally
 
-```
+### Windows (PowerShell / CMD)
+
+```bash
 python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
 copy .env.example .env
 ```
 
-Open `.env` and paste your key after `GEMINI_API_KEY=` (get it free from https://aistudio.google.com). The OpenRouter key is optional and is used only if Gemini fails.
+### macOS / Linux
 
+```bash
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
 ```
+
+Open `.env` and add your Gemini API key after `GEMINI_API_KEY=` (free from [Google AI Studio](https://aistudio.google.com)). `OPENROUTER_API_KEY` is optional and is only used as a fallback if Gemini fails.
+
+Start the app:
+
+```bash
 streamlit run app.py
 ```
 
-The first run downloads the small embedding model, so wait a minute. A paper with hundreds of pages can take a few minutes to read the first time. It is saved in the `chroma_data` folder, so you only wait once.
+The first run downloads the small embedding model, so give it a minute. Large PDFs with hundreds of pages can take a few minutes to index the first time; chunks are saved locally in `chroma_data/` so you only wait once.
 
-## Run the tests
+## Run the Tests
 
+```bash
+pytest -v
 ```
-pytest
-```
 
-## Run the FastAPI backend alone
+## Run the FastAPI Backend (Optional)
 
-```
+By default, the Streamlit UI calls `service.py` directly when `API_URL` is empty. To run the REST API separately:
+
+```bash
 uvicorn api:app --reload
 ```
 
-Open http://127.0.0.1:8000/docs to try the routes.
+Open `http://127.0.0.1:8000/docs` to test the endpoints interactively.
 
-## Docker
+## Deploy on Streamlit Community Cloud
 
-Make a `.env` file first (write the keys without quotes), then:
+1. Push this repository to a public GitHub repo (`.env` stays excluded via `.gitignore`).
+2. Go to [share.streamlit.io](https://share.streamlit.io) and click **Create app**.
+3. Select `k-s-balaji/CiteDock` (or your fork), branch `main`, and main file `app.py`.
+4. Open **Advanced settings**, select **Python 3.12**, and add your keys under **Secrets** (TOML format):
 
-```
-docker compose up --build
-```
-
-- Screen: http://localhost:8501
-- API: http://localhost:8000/docs
-
-In Docker the screen talks to the API container. On your laptop and on Streamlit Cloud the screen uses the same code directly, because `API_URL` is empty.
-
-## Free deployment (Streamlit Community Cloud)
-
-1. Push this folder to a public GitHub repo (`.env` is already in `.gitignore`).
-2. Go to https://share.streamlit.io and press New app.
-3. Pick the repo, branch `main`, and main file `app.py`.
-4. Open Advanced settings, choose Python 3.12, and in Secrets paste:
-
-```
-GEMINI_API_KEY = "your key here"
-OPENROUTER_API_KEY = "your key here"
+```toml
+GEMINI_API_KEY = "your-key-here"
+OPENROUTER_API_KEY = "your-key-here"
 ```
 
-5. Deploy. You get a public link.
+5. Click **Deploy** to get your live `.streamlit.app` URL.
 
-Notes:
-- Uploaded papers are lost when the app restarts, because the free disk is temporary.
-- Free Gemini usage may be used by Google to improve its products, so do not upload private documents.
-- Free model names change often. If Gemini says the model is not found, change `GEMINI_MODEL` to one listed in AI Studio.
+## Notes
+
+- **Temporary cloud storage:** On Streamlit Community Cloud, uploaded papers are cleared when the app restarts or redeploys because free disk storage is ephemeral. Idle apps also sleep until a visitor wakes them.
+- **Privacy on free API tiers:** Free Gemini API usage may be used by Google to improve its products, so avoid uploading private or sensitive documents.
+- **Model availability:** Free model IDs change periodically. If Gemini returns a model-not-found error, update `GEMINI_MODEL` to a current model listed in Google AI Studio.
