@@ -14,14 +14,18 @@ CSS = """
     --mark: #f2b84b;
 }
 
-html, body, [class*="st-"], button, input, textarea {
+html, body, .stApp {
     font-family: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+span[data-testid="stIconMaterial"], .material-icons, .material-symbols-rounded {
+    font-family: 'Material Symbols Rounded', 'Material Icons' !important;
+    letter-spacing: normal;
 }
 h1, h2, h3, h4, h5, .wordmark {
     font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
     letter-spacing: -0.01em;
 }
-div[data-testid="stMainBlockContainer"] { max-width: 60rem; padding-top: 2.2rem; }
+div[data-testid="stMainBlockContainer"] { max-width: 60rem; padding-top: 4.5rem; }
 
 /* Header */
 .masthead {
@@ -33,7 +37,7 @@ div[data-testid="stMainBlockContainer"] { max-width: 60rem; padding-top: 2.2rem;
     margin-bottom: 1.3rem;
     border-bottom: 3px solid var(--mark);
 }
-.masthead .wordmark { font-size: 2.5rem; font-weight: 600; line-height: 1; color: var(--ink); }
+.masthead .wordmark { font-size: 2.5rem; font-weight: 600; line-height: 1.2; color: var(--ink); }
 .masthead .wordmark i { font-style: normal; color: var(--harbor); }
 .masthead .tagline { color: var(--muted); font-size: 1rem; margin: 0; }
 
@@ -47,7 +51,7 @@ div[data-testid="stMainBlockContainer"] { max-width: 60rem; padding-top: 2.2rem;
     border-radius: 10px;
     border: 1px solid var(--line);
     border-top: 3px solid var(--harbor);
-    height: 100%;
+    min-height: 9.5rem;
     line-height: 1.45;
 }
 .step b { display: block; margin-bottom: 0.3rem; font-family: 'Newsreader', Georgia, serif; font-size: 1.15rem; }
