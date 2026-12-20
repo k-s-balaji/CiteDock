@@ -1,0 +1,21 @@
+[
+  {"q": "Which optimizer was used to train the models?", "paper": "attention.pdf", "key": "adam optimizer"},
+  {"q": "How many GPUs did they train on, and what type?", "paper": "attention.pdf", "key": "8 nvidia p100 gpus"},
+  {"q": "What smoothing value was used on the labels during training?", "paper": "attention.pdf", "key": "label smoothing during training"},
+  {"q": "How many sentence pairs are in the English-German training data?", "paper": "attention.pdf", "key": "4.5 million"},
+  {"q": "How does the Transformer know the order of words without recurrence?", "paper": "attention.pdf", "key": "sine and cosine functions of different frequencies"},
+  {"q": "Why are dot products divided by the square root of the key dimension?", "paper": "attention.pdf", "key": "pushing the softmax function into regions"},
+  {"q": "How many parallel attention heads does the base model use?", "paper": "attention.pdf", "key": "parallel attention layers, or heads"},
+  {"q": "How is leftward information flow stopped in the decoder?", "paper": "attention.pdf", "key": "illegal connections"},
+  {"q": "Which treebank was used for the parsing experiment?", "paper": "attention.pdf", "key": "wall street journal"},
+  {"q": "What BLEU did the big model get on English-to-French?", "paper": "attention.pdf", "key": "bleu score of 41.0"},
+  {"q": "What fraction of input tokens is hidden in masked language modeling?", "paper": "bert.pdf", "key": "15% of all wordpiece tokens"},
+{"q": "In the masking procedure, when is the chosen word left as it was?", "paper": "bert.pdf", "key": "actual observed word"},  {"q": "Which text corpora was the model pre-trained on?", "paper": "bert.pdf", "key": "english wikipedia"},
+  {"q": "How many TPU chips were used for the large model?", "paper": "bert.pdf", "key": "64 tpu chips"},
+  {"q": "Why was the base model made the same size as GPT?", "paper": "bert.pdf", "key": "identical model size"},
+  {"q": "How accurate is the pre-trained model at predicting whether sentence B follows A?", "paper": "bert.pdf", "key": "accuracy at this task"},
+  {"q": "How many training epochs work well for fine-tuning?", "paper": "bert.pdf", "key": "number of epochs: 3, 4"},
+  {"q": "Why was one GLUE dataset left out of the average?", "paper": "bert.pdf", "key": "problematic wnli set"},
+  {"q": "What extra parameters are introduced for SQuAD span prediction?", "paper": "bert.pdf", "key": "start vector"},
+  {"q": "Does pre-training with masking converge slower than left-to-right?", "paper": "bert.pdf", "key": "converge slightly slower"}
+]

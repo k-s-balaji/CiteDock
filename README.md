@@ -9,7 +9,7 @@ An AI assistant for querying one or more PDFs, providing clear answers with exac
 ## What it can do
 
 - **Ask multiple questions at once:** Put each question on its own line or end each with `?`—there is no hard question limit. Each question is searched independently so every answer pulls its own pages.
-- **Hybrid search (meaning + exact words):** Combines semantic vector search (Chroma) with keyword ranking via Reciprocal Rank Fusion (RRF), so exact terms like `rebase` or `git stash` are found reliably.
+- **Hybrid search (meaning + exact words):** Combines semantic vector search (Chroma) with keyword ranking via Reciprocal Rank Fusion (RRF), so exact terms like `rebase` or `git stash` are found reliably. Measured on a labelled question set (see [Check Retrieval Quality](#check-retrieval-quality)).
 - **Page-level citations:** Every answer cites the source file name and page number, with the matching excerpts shown inside an expandable **Sources** section grouped by paper.
 - **Follow-up questions:** Understands context from earlier turns (for example, `"explain that more simply"`).
 - **Filter & compare papers:** Limit a question to selected PDFs or compare two papers side by side.
@@ -31,6 +31,8 @@ An AI assistant for querying one or more PDFs, providing clear answers with exac
 | `connector.py` | Lets the UI call `service.py` directly or connect through FastAPI |
 | `look.py` | Styling, header, and markdown/UI text helpers |
 | `app.py` | Streamlit frontend |
+| `check.py` | Retrieval check: compares hybrid, vector-only and keyword-only search on labelled questions |
+| `questions.json` | 20 test questions, each with a key phrase that marks the page holding the answer |
 | `.streamlit/config.toml` | Theme color and upload size settings |
 | `tests/` | Pytest unit test suite (71 passing tests across 10 files) |
 
@@ -69,6 +71,30 @@ The first run downloads the small embedding model, so give it a minute. Large PD
 ```bash
 pytest -v
 ```
+
+## Check Retrieval Quality
+
+`check.py` measures whether the correct page appears in the top 8 chunks returned by search. It runs offline with the local embedding model, so it uses no Gemini quota and does not touch `chroma_data/` (it stores its own index in `eval_data/`).
+
+**Test set:** 20 hand-written questions over 2 papers, [Attention Is All You Need](https://arxiv.org/abs/1706.03762) (`attention.pdf`, v7) and [BERT](https://arxiv.org/abs/1810.04805) (`bert.pdf`, v1). About half are paraphrased questions and half use exact terms or numbers from the page. Each question in `questions.json` has a key phrase, and the script finds the answer page by looking for that phrase in the PDF text.
+
+**Run it:** put the two PDFs in a `papers/` folder, then:
+
+```bash
+python check.py
+```
+
+**Results (top 8 chunks, correct page found):**
+
+| Search method | Questions answered |
+| --- | --- |
+| Hybrid (vector + keyword, RRF) | 19 / 20 |
+| Vector only | 18 / 20 |
+| Keyword only | 19 / 20 |
+
+The one question hybrid missed was a paraphrase about word order without recurrence, where the paper's answer uses the words "positional encodings" and "sine and cosine".
+
+**Limits:** 20 questions over 2 papers is a small test, so a one-question difference between methods is not strong evidence. Hybrid matched the best single method here and beat vector-only by one question.
 
 ## Run the FastAPI Backend (Optional)
 
