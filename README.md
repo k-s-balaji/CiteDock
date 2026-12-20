@@ -34,7 +34,7 @@ An AI assistant for querying one or more PDFs, providing clear answers with exac
 | `check.py` | Retrieval check: compares hybrid, vector-only and keyword-only search on labelled questions |
 | `questions.json` | 20 test questions, each with a key phrase that marks the page holding the answer |
 | `.streamlit/config.toml` | Theme color and upload size settings |
-| `tests/` | Pytest unit test suite (71 passing tests across 10 files) |
+| `tests/` | Pytest suite (14 tests across 2 files: core logic, and end to end with fake embeddings and a fake LLM) |
 
 ## Run Locally
 
