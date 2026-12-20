@@ -3,7 +3,7 @@ from pydantic import BaseModel
 
 import service
 
-app = FastAPI(title="Paper Q&A")
+app = FastAPI(title="CiteDock")
 
 
 class Turn(BaseModel):

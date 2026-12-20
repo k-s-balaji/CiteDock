@@ -6,7 +6,7 @@ import connector
 import look
 import settings
 
-st.set_page_config(page_title="Paper Q&A", page_icon="📄", layout="wide")
+st.set_page_config(page_title="CiteDock", page_icon="📑", layout="wide")
 look.apply()
 
 EXAMPLES = [
@@ -16,7 +16,7 @@ EXAMPLES = [
     "What are the limitations?",
 ]
 COMPARE = "Compare the main findings of the selected papers."
-PLACEHOLDER = "Ask anything. Use Shift+Enter for a new line to ask many questions at once."
+PLACEHOLDER = "Ask your papers anything. Shift+Enter adds a line for more questions."
 
 for key, value in {"messages": [], "chosen": [], "pending": None, "notice": ""}.items():
     if key not in st.session_state:
@@ -39,7 +39,7 @@ def show_sources(sources):
             groups.setdefault(source["paper"], []).append(source)
         for paper, items in groups.items():
             pages = sorted({item["page"] for item in items})
-            badges = " ".join(f":blue-badge[p. {page}]" for page in pages)
+            badges = " ".join(f":orange-badge[p. {page}]" for page in pages)
             st.markdown(f"**{look.safe(paper)}** {badges}")
             for item in sorted(items, key=lambda found: found["page"]):
                 st.caption(f"Page {item['page']}: {look.safe(item['text'])}")
@@ -49,7 +49,7 @@ def show_parts(parts, fresh):
     many = len(parts) > 1
     for number, part in enumerate(parts, start=1):
         if many:
-            st.markdown(f"**Q{number}. {look.safe(part['question'])}**")
+            st.markdown(f"##### Q{number}. {look.safe(part['question'])}")
         if fresh:
             st.write_stream(typing(part["answer"]))
         else:
@@ -118,7 +118,8 @@ def add_files(files, papers):
 
 def side_panel():
     with st.sidebar:
-        st.markdown("### 📄 Your papers")
+        look.brand()
+        st.markdown("##### Your library")
         files = st.file_uploader(
             "Upload PDFs",
             type="pdf",
@@ -127,7 +128,7 @@ def side_panel():
         )
         papers = load_papers()
         if st.button(
-            "Add papers", type="primary", use_container_width=True, disabled=not files
+            "Add to library", type="primary", use_container_width=True, disabled=not files
         ):
             add_files(files, papers)
             papers = load_papers()
@@ -152,7 +153,7 @@ def side_panel():
             first, second = st.columns(2)
             first.button("Select all", on_click=pick, args=(names,), use_container_width=True)
             second.button("Select none", on_click=pick, args=([],), use_container_width=True)
-            st.multiselect("Ask only these papers (empty means all)", names, key="chosen")
+            st.multiselect("Search only these papers (empty means all)", names, key="chosen")
         tools = st.empty()
     return papers, tools
 
@@ -165,14 +166,14 @@ def show_tools(tools):
             st.download_button(
                 "Download chat",
                 look.chat_markdown(st.session_state.messages),
-                file_name="paper_qa_chat.md",
+                file_name="citedock_chat.md",
                 mime="text/markdown",
                 use_container_width=True,
             )
 
 
 def show_examples(papers):
-    st.markdown("**Try a question**")
+    st.markdown("##### Try a question")
     items = list(EXAMPLES)
     if len(papers) > 1:
         items.append(COMPARE)
@@ -197,7 +198,7 @@ def reply_to(question, box):
     with st.chat_message("user"):
         st.markdown(look.lines(question))
     with st.chat_message("assistant"):
-        with st.spinner("Searching your papers"):
+        with st.spinner("Finding the pages that answer this"):
             try:
                 reply = connector.ask(question, st.session_state.chosen, history)
                 text = reply["answer"]
